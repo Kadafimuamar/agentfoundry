@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "agentfoundry-cme"
+version = "0.1.0"
+description = "Open-source context, memory and cost-control infrastructure for AI agents"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.9"
+keywords = ["ai", "agents", "llm", "context", "memory", "finops", "prompt-caching"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "click>=8.0",
+  "rich>=13.0",
+]
+
+[project.optional-dependencies]
+langchain = ["langchain>=0.3"]
+openai   = ["openai>=1.0"]
+adk      = ["google-adk>=2.0"]
+
+[project.scripts]
+agentfoundry = "agentfoundry.cli:main"
+
+[project.urls]
+Homepage = "https://agentfoundry.me"
+Repository = "https://github.com/agentfoundry-ai/agentfoundry"
+Documentation = "https://agentfoundry.me/docs"
+"Bug Tracker" = "https://github.com/agentfoundry-ai/agentfoundry/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["agentfoundry*"]

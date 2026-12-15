@@ -1,42 +1,104 @@
-# AgentFoundry — Open-source context & memory engine for AI agents
+# AgentFoundry CME
 
-**Own your context. Own your memory. Optimize your cache. Make the model replaceable.**
+**Context, Memory & Cost-control infrastructure for AI agents.**
 
-Stop dumping entire repositories, conversation histories and memory files into your LLM's context window. AgentFoundry helps you inspect, budget and optimize the context your agent actually needs — without replacing your existing framework.
+`agentfoundry-cme` is the open-source CLI and Python library that ships with [AgentFoundry](https://agentfoundry.me). It audits your agent's context usage, proposes optimizations, and (in future versions) enforces context budgets at runtime.
 
-- Intelligent six-tier context assembly (L0–L5)
-- Persistent, portable and governed memory
-- Prefix-cache optimization and context compaction
-- Task-level token and cost observability
-- Cloud and local model adapters
+```bash
+pip install agentfoundry-cme
+agentfoundry audit ./my-agent/
+```
+
+## Why
+
+LLM API costs scale linearly with tokens. Most agent frameworks pass unbounded history, oversized system prompts, and all tool schemas on every call. CME makes the waste visible and actionable.
 
 ## Quickstart
 
 ```bash
+# Install
 pip install agentfoundry-cme
-agentfoundry audit ./my-agent
-agentfoundry optimize ./my-agent --dry-run
+
+# Audit a file or directory
+agentfoundry audit agent.py
+agentfoundry audit ./my-project/
+
+# Audit a runtime trace (JSONL)
+agentfoundry audit . --trace ./run.jsonl
+
+# Propose optimizations (dry-run, no writes)
+agentfoundry optimize agent.py --dry-run
+
+# JSON output for CI
+agentfoundry audit agent.py --format json | jq '.findings[].severity'
 ```
 
-## Why AgentFoundry?
+## Commands
 
-Your LLM is replaceable. Your agent's accumulated knowledge should not be. AgentFoundry separates portable context, memory and task state from model-specific inference.
+| Command | What it does |
+|---|---|
+| `agentfoundry audit <path>` | Static analysis: system prompt size, unbounded history, tool count, caching anti-patterns |
+| `agentfoundry audit <path> --trace <file.jsonl>` | Runtime trace analysis |
+| `agentfoundry optimize <path> --dry-run` | Shows proposed changes with estimated token savings |
+| `agentfoundry benchmark` | ContextBench benchmark runner (v0.2) |
 
-## How it works
+## What CME detects
 
-Agent / framework → Context Management Engine (CME) → model adapter → cloud / local inference. Memory and FinOps attach to the engine. Context Doctor audits existing agents; ContextBench measures cost and quality.
+- **Oversized system prompts** — prompts over 2,000 tokens flagged; over 4,000 flagged as high severity
+- **Dynamic timestamps in system prompts** — invalidates KV cache on every call
+- **Unbounded message history** — `messages = self.history` without a cap
+- **High tool count** — more than 15 tool schemas loaded every call
+- **Missing CME instrumentation** — no context budget or FinOps tracking
 
-## Integrations
+## Supported frameworks
 
-LangChain · OpenAI Agents SDK · Google ADK · Anthropic · CrewAI · Ollama · vLLM · llama.cpp
+Auto-detected: LangChain, OpenAI Agents SDK, Google ADK, Anthropic SDK, CrewAI, LlamaIndex.
+
+## Installation
+
+```bash
+# Base (audit + optimize)
+pip install agentfoundry-cme
+
+# With LangChain integration
+pip install "agentfoundry-cme[langchain]"
+
+# With OpenAI Agents SDK
+pip install "agentfoundry-cme[openai]"
+
+# With Google ADK
+pip install "agentfoundry-cme[adk]"
+```
+
+Requires Python 3.9+. No native dependencies — works anywhere Python runs.
+
+## CI integration
+
+```yaml
+# .github/workflows/audit.yml
+- name: AgentFoundry CME audit
+  run: |
+    pip install agentfoundry-cme
+    agentfoundry audit . --format json > audit.json
+    # Fail on high-severity findings
+    python -c "
+    import json, sys
+    r = json.load(open('audit.json'))
+    highs = [f for f in r['findings'] if f['severity'] == 'high']
+    if highs:
+        print(f'FAIL: {len(highs)} high-severity findings')
+        sys.exit(1)
+    "
+```
 
 ## Links
 
-- **Website:** https://agentfoundry.me
-- **AWE Studio:** https://agentfoundry.me/awe
-- **Docs:** https://agentfoundry.me/docs
-- **Benchmarks:** https://agentfoundry.me/benchmarks
+- Homepage: https://agentfoundry.me
+- Docs: https://agentfoundry.me/docs
+- Studio (visual context editor): https://agentfoundry.me/awe
+- Benchmarks: https://agentfoundry.me/benchmarks
+- Issues: https://github.com/agentfoundry-ai/agentfoundry/issues
 
 ## License
 
-Apache-2.0 — open-source core. See [LICENSE](LICENSE).
+Apache 2.0. See [LICENSE](LICENSE).
