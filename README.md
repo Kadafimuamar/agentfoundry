@@ -1,12 +1,19 @@
-# AgentFoundry CME
+# AgentFoundry — Open-source context & memory engine for AI agents
 
-**Context, Memory & Cost-control infrastructure for AI agents.**
+[![PyPI version](https://img.shields.io/pypi/v/agentfoundry-cme?color=bdf24a&label=PyPI)](https://pypi.org/project/agentfoundry-cme/)
+[![Python](https://img.shields.io/pypi/pyversions/agentfoundry-cme?color=0ea5e9)](https://pypi.org/project/agentfoundry-cme/)
+[![License](https://img.shields.io/badge/license-Apache--2.0-8b5cf6)](LICENSE)
+[![CI](https://github.com/agentfoundry-ai/agentfoundry/actions/workflows/ci.yml/badge.svg)](https://github.com/agentfoundry-ai/agentfoundry/actions)
 
-`agentfoundry-cme` is the open-source CLI and Python library that ships with [AgentFoundry](https://agentfoundry.me). It audits your agent's context usage, proposes optimizations, and (in future versions) enforces context budgets at runtime.
+**Own your context. Own your memory. Optimize your cache. Make the model replaceable.**
+
+Stop dumping entire repositories, conversation histories and memory files into your LLM's context window. AgentFoundry helps you inspect, budget and optimize the context your agent actually needs — without replacing your existing framework.
 
 ```bash
 pip install agentfoundry-cme
-agentfoundry audit ./my-agent/
+agentfoundry audit agent.py          # audit a specific file
+agentfoundry audit .                 # scan current directory
+agentfoundry audit . --trace run.jsonl  # from a runtime trace
 ```
 
 ## Why
